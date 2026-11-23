@@ -1,0 +1,42 @@
+name: 版の確かめ
+
+# プラグインの中身を変えたのに版を上げ忘れると、お客さまに新しい中身が届かない
+# （Claude は版の番号が変わったときだけ入れ直す）。ここで止める。
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: plugin.json と marketplace.json の版がそろっているか
+        run: |
+          p=$(jq -r .version plugins/saihai/.claude-plugin/plugin.json)
+          m=$(jq -r '.plugins[] | select(.name=="saihai") | .version' .claude-plugin/marketplace.json)
+          echo "plugin.json=$p marketplace.json=$m"
+          [ "$p" = "$m" ] || { echo "::error::版がそろっていません（plugin.json=$p・marketplace.json=$m）"; exit 1; }
+      - name: 中身を変えたら版も上がっているか
+        run: |
+          if [ "${{ github.event_name }}" = "pull_request" ]; then
+            base="origin/${{ github.base_ref }}"
+          else
+            base="${{ github.event.before }}"
+          fi
+          if ! git cat-file -e "$base^{commit}" 2>/dev/null || [ "$base" = "0000000000000000000000000000000000000000" ]; then
+            echo "比べる前の版が無い（最初の登録）ので飛ばします"; exit 0
+          fi
+          if git diff --quiet "$base" HEAD -- plugins/; then
+            echo "プラグインの中身は変わっていません"; exit 0
+          fi
+          old=$(git show "$base:plugins/saihai/.claude-plugin/plugin.json" 2>/dev/null | jq -r .version || echo none)
+          new=$(jq -r .version plugins/saihai/.claude-plugin/plugin.json)
+          echo "前=$old 今=$new"
+          [ "$old" != "$new" ] || { echo "::error::プラグインの中身を変えたのに版が $new のままです。plugin.json と marketplace.json の版を上げてください"; exit 1; }

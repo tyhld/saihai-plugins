@@ -1,0 +1,17 @@
+{
+  "name": "saihai",
+  "owner": {
+    "name": "ぷらすわん合同会社"
+  },
+  "metadata": {
+    "description": "SaihAI の Claude プラグインの配り場（お客さま用）"
+  },
+  "plugins": [
+    {
+      "name": "saihai",
+      "source": "./plugins/saihai",
+      "description": "SaihAI に Claude のチャットから仕事を頼み、進み具合と結果を確かめるためのつなぎ先と手順",
+      "version": "0.1.0"
+    }
+  ]
+}

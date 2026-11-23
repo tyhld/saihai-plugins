@@ -1,0 +1,13 @@
+{
+  "name": "saihai",
+  "version": "0.1.0",
+  "description": "SaihAI に Claude のチャットから仕事を頼み、進み具合と結果を確かめる。仕事はお客さまご自身の PC（またはサーバー）で、ご自身の Claude のプランで動きます。",
+  "author": {
+    "name": "ぷらすわん合同会社"
+  },
+  "homepage": "https://saihai.ty-hld.com",
+  "keywords": [
+    "saihai",
+    "SaihAI"
+  ]
+}

@@ -1,0 +1,8 @@
+{
+  "mcpServers": {
+    "saihai": {
+      "type": "http",
+      "url": "https://saihai.ty-hld.com/api/mcp/mcp"
+    }
+  }
+}
