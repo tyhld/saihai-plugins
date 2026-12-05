@@ -4,14 +4,23 @@ name: 版の確かめ
 # （Claude は版の番号が変わったときだけ入れ直す）。ここで止める。
 on:
   pull_request:
+    # ★下書きの PR では流さず、下書きを外した時（ready_for_review）に必ず 1 回流す（費用の決まり・便 a54abe86）。
+    types: [opened, synchronize, reopened, ready_for_review]
   push:
     branches: [main]
 
 permissions:
   contents: read
 
+# ★取り消すのは PR の回だけ。main への回は回ごとの別の組＝取り消さない（費用の決まり・便 a54abe86）。
+concurrency:
+  group: ${{ github.workflow }}-${{ github.event_name == 'pull_request' && github.event.pull_request.number || github.sha }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
 jobs:
   check:
+    # 下書きの PR では流さない（下書きを外した時に流れる）。作業の名前 check は変えない。
+    if: github.event_name != 'pull_request' || github.event.pull_request.draft == false
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
